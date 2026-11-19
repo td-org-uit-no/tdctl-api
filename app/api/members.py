@@ -66,7 +66,7 @@ def get_member_associated_with_token(request: Request, token: AccessTokenPayload
 
 
 @router.get('/{id}', response_model=Member, responses={404: {"model": None}}, dependencies=[Depends(validate_uuid)])
-def get_member_by_id(request: Request, id: str, token: dict = Depends(authorize)):
+def get_member_by_id(request: Request, id: str, token: dict = Depends(authorize_admin)):
     '''Returns a user object associated with id passed in'''
     db = get_database(request)
     member = db.members.find_one({'id': UUID(id)})

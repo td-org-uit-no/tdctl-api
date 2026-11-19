@@ -52,11 +52,13 @@ def test_get_members(client):
 
     assert len(res_json) == len(seed_json)
 
-@authentication_required('api/member/{uuid}', 'get')
+@admin_required('api/member/{uuid}', 'get')
 def test_get_member_by_id(client):
     member = db.members.find_one({'email': regular_member["email"]})
     assert member
-    client_login(client, regular_member['email'], regular_member['password'])
+    client_login(client, second_member['email'], second_member['password'])
+    assert client.get(f"/api/member/{member['id']}").status_code == 403
+    client_login(client, admin_member['email'], admin_member['password'])
     response = client.get(f"/api/member/{member['id']}")
     assert response.status_code == 200
     res_json = response.json()
