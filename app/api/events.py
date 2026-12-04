@@ -288,6 +288,24 @@ def get_event_participants(request: Request, id: str, token: AccessTokenPayload 
     return [{'id': p['id'], 'name': p['realName']} for p in event['participants']]
 
 
+@router.get('/{id}/participants/count', dependencies=[Depends(validate_uuid)])
+def get_event_participant_count(request: Request, id: str, token: AccessTokenPayload = Depends(authorize)):
+    db = get_database(request)
+    event = get_event_or_404(db, id)
+
+    if token.role != Role.admin:
+        if not event["public"]:
+            raise HTTPException(
+                403, "Insufficient privileges to access this resource")
+
+        if event["maxParticipants"] != None:
+            # only return the count when events are open i.e no cap
+            raise HTTPException(
+                403, "Regular user cannot get participant count for limited events")
+
+    return {"count": len(event['participants'])}
+
+
 @router.get('/{id}/options', dependencies=[Depends(validate_uuid)])
 def get_event_options(request: Request, id: str, token: AccessTokenPayload = Depends(authorize)):
     """ Get event options for requesting user """
