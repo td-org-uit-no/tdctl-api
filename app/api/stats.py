@@ -42,7 +42,7 @@ def get_number_of_unique_visitors(request: Request, start: Optional[str] = None,
         match_query = {"$and": [start_query, match_query]}
 
         if start_date >= end_date:
-            raise HTTPException(400, "Start date cannot be larger then end date")
+            raise HTTPException(400, "Start date cannot be after end date")
         date_range = math.ceil((end_date-start_date).total_seconds()/3600)
         # checks for interval less than one day to group the dates in more detailed groups
         if  date_range <= 48:
@@ -167,7 +167,7 @@ def get_page_visits(request: Request, page: str, start: Optional[str] = None, en
         search_consitions.append(start_query)
 
         if start_date >= end_date:
-            raise HTTPException(400, "Start date cannot be larger then end date")
+            raise HTTPException(400, "Start date cannot be after end date")
     search_consitions.append({"metaData": page})
     pipeline = [
         {"$match": {"$and": search_consitions}},

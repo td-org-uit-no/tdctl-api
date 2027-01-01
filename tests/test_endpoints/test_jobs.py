@@ -64,7 +64,7 @@ def test_delete_job(client):
     assert delResponse.status_code == 200
 
     val_delete = client.delete("/api/jobs/" + response["id"])
-    assert val_delete.status_code == 400
+    assert val_delete.status_code == 404
 
 
 @admin_required("/api/jobs/{uuid}", "put")

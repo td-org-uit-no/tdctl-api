@@ -943,7 +943,7 @@ def test_update_attendance(client):
     # Regular member should not be authorized
     client_login(client, regular_member["email"], regular_member["password"])
     response = client.put(f'/api/event/{eid}/register', json=payload)
-    assert response.status_code == 401
+    assert response.status_code == 403
 
     # Admin should be authorized
     client_login(client, admin_member["email"], admin_member["password"])
