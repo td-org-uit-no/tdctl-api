@@ -232,7 +232,7 @@ def update_event(request: Request, id: str, eventUpdate: EventUpdate, AccessToke
         EventDB.model_validate({**event, **values})
     except ValidationError:
         raise HTTPException(
-            400, "Cannot remove field as this is required filed for all events")
+            400, "Cannot remove field as this is required field for all events")
 
     result = db.events.find_one_and_update(
         {'eid': UUID(id)},
@@ -300,7 +300,7 @@ def get_event_options(request: Request, id: str, token: AccessTokenPayload = Dep
 
     # Check whether user exists in event
     if not user_event or 'participants' not in user_event:
-        raise HTTPException(400, "User not joined event!")
+        raise HTTPException(400, "User not joined event")
 
     # Get user data and return
     userData = user_event['participants'][0]
@@ -321,7 +321,7 @@ def update_event_options(request: Request, id: str, payload: JoinEventPayload, t
 
     # Check whether user exists in event
     if not user_event or 'participants' not in user_event:
-        raise HTTPException(400, "User not joined event!")
+        raise HTTPException(400, "User not joined event")
 
     # Can validate whether payload entries are
     # actually applicable for event here
@@ -420,12 +420,12 @@ async def leave_event(request: Request, id: str, token: AccessTokenPayload = Dep
         "$elemMatch": {"id": member["id"]}}})
 
     if not participant:
-        raise HTTPException(400, "User not joined event!")
+        raise HTTPException(400, "User not joined event")
 
     try:
         participant['participants']
     except KeyError:
-        raise HTTPException(400, "User not joined event!")
+        raise HTTPException(400, "User not joined event")
 
     if penalty:
         res = db.events.update_one(
@@ -476,7 +476,7 @@ def is_confirmed(request: Request, id: str, token: AccessTokenPayload = Depends(
 
     # Check whether user exists in event
     if not user_event or 'participants' not in user_event:
-        raise HTTPException(400, "User not joined event!")
+        raise HTTPException(400, "User not joined event")
 
     userData = user_event['participants'][0]
     # Check whether event has been confirmed
@@ -500,12 +500,12 @@ def remove_participant(request: Request, id: str, uid: str, token: AccessTokenPa
         "$elemMatch": {"id": member["id"]}}})
 
     if not participant:
-        raise HTTPException(400, "User not joined event!")
+        raise HTTPException(400, "User not joined event")
 
     try:
         participant['participants']
     except KeyError:
-        raise HTTPException(400, "User not joined event!")
+        raise HTTPException(400, "User not joined event")
 
     db.events.update_one({'eid': event['eid']}, {
                          "$pull": {"participants": {"id": member["id"]}}})
@@ -663,7 +663,7 @@ async def confirmation(request: Request, id: str, m: EventConfirmMessage, backgr
         confirmationPositions = maxIdx - num_confs
         if confirmationPositions == 0:
             raise HTTPException(
-                400, "All participants have received confirmation ")
+                400, "All participants have received confirmation")
         # Aggregate all participants emails to send confirmation email
         # doesn't needs to filter out penalty < 2 as these should be at the bottom of the list
         # includeArrayIndex preserves the original position making sure the aggregation always gets returned in correct order
@@ -713,7 +713,7 @@ def update_attendance(request: Request, id: str, payload: SetAttendancePayload, 
 
     # Only admin can update others
     if not isSelfUpdate and not isAdmin:
-        raise HTTPException(401, "Must be admin to set others' attendance")
+        raise HTTPException(403, "Must be admin to set others' attendance")
 
     # On self update, find event associated with register id
     if isSelfUpdate:

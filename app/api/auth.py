@@ -17,8 +17,7 @@ def login(request: Request, credentials: Credentials, response: Response):
     member = db.members.find_one({'email': credentials.email.lower()})
 
     if not member:
-        raise HTTPException(401, 'Invalid e-mail')
-        #raise credential_exception
+        raise credential_exception
     member = MemberDB.model_validate(member)
 
     if not check_password_hash(member.password, credentials.password):

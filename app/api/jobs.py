@@ -52,7 +52,7 @@ def delete_job_by_id(request: Request, id: str, token: AccessTokenPayload = Depe
     db = get_database(request)
     job = db.jobs.find_one_and_delete({'id': UUID(id)})
     if not job:
-        raise HTTPException(400, "Job could not be found")
+        raise HTTPException(404, "Job could not be found")
     return {'id': id}
 
 
@@ -72,7 +72,7 @@ def update_job(request: Request, id: str, job: UpdateJob, token: AccessTokenPayl
         JobItem.model_validate({**orig_job, **_job})
     except ValidationError:
         raise HTTPException(
-            400, "Cannot remove field as this is required filed for all jobs")
+            400, "Cannot remove field as this is required field for all jobs")
 
     res = db.jobs.find_one_and_update(
         {'id': UUID(id)},  {'$set': _job})
